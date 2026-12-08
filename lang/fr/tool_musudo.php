@@ -29,6 +29,7 @@
  */
 
 $string['contextid'] = 'Identifiant du contexte';
+$string['error_mfadisabled'] = 'La MFA est requise mais le plugin MFA est désactivé, contactez l’administrateur.';
 $string['error_sudo_start'] = 'Impossible de démarrer la session privilégiée.';
 $string['event_sudo_ended'] = 'Session privilégiée terminée';
 $string['event_sudo_started'] = 'Session privilégiée démarrée';
@@ -62,3 +63,4 @@ $string['sudoer_note'] = 'Remarque';
 $string['sudoer_update'] = 'Modifier l’utilisateur privilégié';
 $string['sudoers'] = 'Utilisateurs privilégiés';
 $string['tenant'] = 'Locataire';
+$string['warning_mfadisabled'] = 'Certains utilisateurs privilégiés nécessitent la MFA, mais le <a href="{$a}">plugin MFA</a> est désactivé. Ils ne peuvent pas démarrer de sessions privilégiées.';

@@ -29,6 +29,7 @@
  */
 
 $string['contextid'] = 'Kontext-ID';
+$string['error_mfadisabled'] = 'MFA ist erforderlich, aber das MFA-Plugin ist deaktiviert. Wenden Sie sich an die Administration.';
 $string['error_sudo_start'] = 'Die privilegierte Sitzung konnte nicht gestartet werden.';
 $string['event_sudo_ended'] = 'Privilegierte Sitzung beendet';
 $string['event_sudo_started'] = 'Privilegierte Sitzung gestartet';
@@ -62,3 +63,4 @@ $string['sudoer_note'] = 'Hinweis';
 $string['sudoer_update'] = 'Privilegierte/n Nutzer/in bearbeiten';
 $string['sudoers'] = 'Privilegierte Nutzer/innen';
 $string['tenant'] = 'Mandant';
+$string['warning_mfadisabled'] = 'Einige privilegierte Nutzer/innen benötigen MFA, aber das <a href="{$a}">MFA-Plugin</a> ist deaktiviert. Sie können keine privilegierten Sitzungen starten.';

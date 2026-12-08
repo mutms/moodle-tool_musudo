@@ -25,6 +25,7 @@
  */
 
 $string['contextid'] = 'Context ID';
+$string['error_mfadisabled'] = 'MFA is required but the MFA plugin is disabled, contact the administrator.';
 $string['error_sudo_start'] = 'Could not start privileged session.';
 $string['event_sudo_ended'] = 'Privileged session ended';
 $string['event_sudo_started'] = 'Privileged session started';
@@ -58,3 +59,4 @@ $string['sudoer_note'] = 'Note';
 $string['sudoer_update'] = 'Update privileged user';
 $string['sudoers'] = 'Privileged users';
 $string['tenant'] = 'Tenant';
+$string['warning_mfadisabled'] = 'Some privileged users require MFA, but the <a href="{$a}">MFA plugin</a> is disabled. They cannot start privileged sessions.';

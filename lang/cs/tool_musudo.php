@@ -25,6 +25,7 @@
  */
 
 $string['contextid'] = 'ID kontextu';
+$string['error_mfadisabled'] = 'Je vyžadováno MFA, ale plugin MFA je vypnutý, kontaktujte správce.';
 $string['error_sudo_start'] = 'Privilegovanou relaci se nepodařilo zahájit.';
 $string['event_sudo_ended'] = 'Privilegovaná relace ukončena';
 $string['event_sudo_started'] = 'Privilegovaná relace zahájena';
@@ -58,3 +59,4 @@ $string['sudoer_note'] = 'Poznámka';
 $string['sudoer_update'] = 'Upravit privilegovaného uživatele';
 $string['sudoers'] = 'Privilegovaní uživatelé';
 $string['tenant'] = 'Klient';
+$string['warning_mfadisabled'] = 'Někteří privilegovaní uživatelé vyžadují MFA, ale <a href="{$a}">plugin MFA</a> je vypnutý. Nemohou spustit privilegovanou relaci.';

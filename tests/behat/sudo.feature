@@ -150,3 +150,29 @@ Feature: Test tool_musudo privileged session
     Then I should see "Privileged session has ended because your privileges were removed."
     And "End privileged session" "link" should not exist
     And "Upload courses" "link" should not exist
+
+  @javascript
+  Scenario: Privileged session requiring MFA cannot start when MFA plugin is disabled
+    Given I log in as "admin"
+    And I set the following administration settings values:
+      | MFA plugin enabled | 1 |
+    And I navigate to "Users > Permissions > Privileged users" in site administration
+    And I press "Add privileged user"
+    And I set the following muform fields in the "dialog[open]" "css_element":
+      | User         | manager1 |
+      | roleid_0     | Manager  |
+      | MFA required | 1        |
+    And I click on "Add privileged user" "button" in the "dialog[open]" "css_element"
+    And I should not see "Some privileged users require MFA"
+    And I set the following administration settings values:
+      | MFA plugin enabled | 0 |
+    And I navigate to "Users > Permissions > Privileged users" in site administration
+    Then I should see "Some privileged users require MFA, but the MFA plugin is disabled. They cannot start privileged sessions."
+    And I log out
+
+    When I log in as "manager1"
+    And I follow "Start privileged session" in the user menu
+    And I press "Continue"
+    Then I should see "MFA is required but the MFA plugin is disabled, contact the administrator."
+    And I should not see "Privileged session has started."
+    And I should not see "Site administration"

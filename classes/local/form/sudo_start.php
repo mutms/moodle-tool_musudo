@@ -37,6 +37,8 @@ final class sudo_start extends \moodleform {
     protected $mfrequired = false;
     /** @var bool mfa is required but user cannot use it */
     protected $nomfa = false;
+    /** @var bool mfa is required but MFA plugin is disabled */
+    protected $mfadisabled = false;
     /** @var \tool_mfa\local\factor\object_factor_base[] */
     protected $factors = null;
     /** @var \tool_mfa\local\factor\object_factor_base */
@@ -57,7 +59,11 @@ final class sudo_start extends \moodleform {
         $privileges = \tool_musudo\local\sudoer::get_privileges_description($sudoer);
         $mform->addElement('static', 'privilegesdesc', get_string('privileges', 'tool_musudo'), $privileges);
 
-        if (mfa::is_mfa_enabled() && $sudoer->mfarequired) {
+        if ($sudoer->mfarequired && !mfa::is_mfa_enabled()) {
+            // Fail closed, MFA cannot be skipped by disabling of the MFA plugin.
+            $this->mfadisabled = true;
+            $mform->addElement('static', 'mfarequired', get_string('mfarequired', 'tool_musudo'), get_string('yes'));
+        } else if ($sudoer->mfarequired) {
             $this->factors = mfa::get_user_factors();
             if ($this->factors) {
                 $this->mfrequired = true;
@@ -96,7 +102,9 @@ final class sudo_start extends \moodleform {
     #[\Override]
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
-        if ($this->nomfa) {
+        if ($this->mfadisabled) {
+            $errors['mfarequired'] = get_string('error_mfadisabled', 'tool_musudo');
+        } else if ($this->nomfa) {
             $errors['mfarequired'] = get_string('required');
         } else if ($this->mfrequired) {
             $errors = array_merge($errors, mfa::form_validation($this->_form, $this->factor, $data, $files));

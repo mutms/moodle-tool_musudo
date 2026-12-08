@@ -25,6 +25,7 @@
  */
 
 $string['contextid'] = 'ID del contesto';
+$string['error_mfadisabled'] = 'È richiesta la MFA ma il plugin MFA è disattivato, contatta l\'amministratore.';
 $string['error_sudo_start'] = 'Impossibile avviare la sessione privilegiata.';
 $string['event_sudo_ended'] = 'Fine della sessione privilegiata';
 $string['event_sudo_started'] = 'Avvio della sessione privilegiata';
@@ -58,3 +59,4 @@ $string['sudoer_note'] = 'Nota';
 $string['sudoer_update'] = 'Modifica utente privilegiato';
 $string['sudoers'] = 'Utenti privilegiati';
 $string['tenant'] = 'Tenant';
+$string['warning_mfadisabled'] = 'Alcuni utenti privilegiati richiedono la MFA, ma il <a href="{$a}">plugin MFA</a> è disattivato. Non possono avviare sessioni privilegiate.';

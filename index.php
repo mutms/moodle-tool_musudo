@@ -57,6 +57,11 @@ if ($buttons) {
 
 echo $OUTPUT->header();
 
+if (!\tool_musudo\local\mfa::is_mfa_enabled() && $DB->record_exists('tool_musudo_sudoer', ['mfarequired' => 1])) {
+    $url = new moodle_url('/admin/settings.php', ['section' => 'managemfa']);
+    echo $OUTPUT->notification(get_string('warning_mfadisabled', 'tool_musudo', $url->out()), 'warning');
+}
+
 echo $OUTPUT->render(new \tool_mureport\output\report_full($report));
 
 echo $OUTPUT->footer();
