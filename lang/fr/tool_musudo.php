@@ -39,6 +39,7 @@ $string['event_sudoer_updated'] = 'Utilisateur privilégié mis à jour';
 $string['maxduration'] = 'Durée maximale de la session privilégiée';
 $string['maxduration_desc'] = 'Les sessions privilégiées prennent fin automatiquement après cette durée, les modifications s\'appliquent aussi aux sessions actives. Zéro signifie aucune limite.';
 $string['mfarequired'] = 'Authentification multifacteur requise';
+$string['musudo:view'] = 'Voir les utilisateurs privilégiés';
 $string['pluginname'] = 'Sessions privilégiées (alias sudo)';
 $string['privacy:metadata:tool_musudo_sudoer:mfarequired'] = 'Authentification multifacteur requise';
 $string['privacy:metadata:tool_musudo_sudoer:note'] = 'Remarque';

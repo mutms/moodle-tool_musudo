@@ -39,6 +39,7 @@ $string['event_sudoer_updated'] = 'Utilizador privilegiado atualizado';
 $string['maxduration'] = 'Duração máxima da sessão privilegiada';
 $string['maxduration_desc'] = 'As sessões privilegiadas terminam automaticamente após este tempo, as alterações aplicam-se também às sessões ativas. Zero significa sem limite.';
 $string['mfarequired'] = 'MFA obrigatória';
+$string['musudo:view'] = 'Ver utilizadores privilegiados';
 $string['pluginname'] = 'Sessões privilegiadas (ou sudo)';
 $string['privacy:metadata:tool_musudo_sudoer:mfarequired'] = 'MFA obrigatória';
 $string['privacy:metadata:tool_musudo_sudoer:note'] = 'Nota';

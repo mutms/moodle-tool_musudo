@@ -80,4 +80,36 @@ final class sudoers_test extends \advanced_testcase {
         $this->expectException(\core\exception\required_capability_exception::class);
         $this->get_rows();
     }
+
+    public function test_view_capability(): void {
+        global $DB;
+        $syscontext = \context_system::instance();
+        $managerrole = $DB->get_record('role', ['shortname' => 'manager'], '*', MUST_EXIST);
+        $user1 = $this->getDataGenerator()->create_user();
+        $auditor = $this->getDataGenerator()->create_user();
+        $configurator = $this->getDataGenerator()->create_user();
+        $this->setAdminUser();
+        sudoer::create((object)['userid' => $user1->id, 'contextid' => [$syscontext->id], 'roleid' => [$managerrole->id]]);
+
+        // Site configuration does not allow viewing, existing roles get the capability cloned during installation only.
+        $configrole = $this->getDataGenerator()->create_role();
+        assign_capability('moodle/site:config', CAP_ALLOW, $configrole, $syscontext);
+        role_assign($configrole, $configurator->id, $syscontext->id);
+        $this->setUser($configurator);
+        try {
+            $this->get_rows();
+            $this->fail('Exception expected');
+        } catch (\core\exception\required_capability_exception $ex) {
+            $this->assertStringContainsString(get_string('musudo:view', 'tool_musudo'), $ex->getMessage());
+        }
+
+        // Viewers may not manage privileged users.
+        $auditorrole = $this->getDataGenerator()->create_role();
+        assign_capability('tool/musudo:view', CAP_ALLOW, $auditorrole, $syscontext);
+        role_assign($auditorrole, $auditor->id, $syscontext->id);
+        $this->setUser($auditor);
+        $rows = $this->get_rows();
+        $this->assertCount(1, $rows);
+        $this->assertSame([], $rows[0]['actions']['sudoer:actions'] ?? []);
+    }
 }

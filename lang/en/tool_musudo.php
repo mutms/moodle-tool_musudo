@@ -35,6 +35,7 @@ $string['event_sudoer_updated'] = 'Privileged user updated';
 $string['maxduration'] = 'Maximum duration of privileged session';
 $string['maxduration_desc'] = 'Privileged sessions end automatically after this time, changes apply to active sessions too. Zero means no limit.';
 $string['mfarequired'] = 'MFA required';
+$string['musudo:view'] = 'View privileged users';
 $string['pluginname'] = 'Privileged sessions (aka sudo)';
 $string['privacy:metadata:tool_musudo_sudoer:mfarequired'] = 'MFA required';
 $string['privacy:metadata:tool_musudo_sudoer:note'] = 'Note';

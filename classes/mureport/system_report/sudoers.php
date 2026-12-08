@@ -59,7 +59,7 @@ final class sudoers extends system_report {
 
     #[\Override]
     protected function check_access(): void {
-        $this->require_capability('moodle/site:config');
+        $this->require_capability('tool/musudo:view');
     }
 
     #[\Override]

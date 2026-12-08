@@ -33,7 +33,7 @@ $ADMIN->add('roles', new admin_externalpage(
     'tool_musudo_sudoers',
     get_string('sudoers', 'tool_musudo'),
     new moodle_url('/admin/tool/musudo/index.php'),
-    'moodle/site:config'
+    'tool/musudo:view'
 ), $beforesibling);
 
 if ($hassiteconfig) {

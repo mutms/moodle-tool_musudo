@@ -35,6 +35,7 @@ $string['event_sudoer_updated'] = 'Privilegovaný uživatel upraven';
 $string['maxduration'] = 'Maximální délka privilegované relace';
 $string['maxduration_desc'] = 'Privilegované relace se po této době automaticky ukončí, změny platí i pro probíhající relace. Nula znamená bez omezení.';
 $string['mfarequired'] = 'Vyžadováno MFA';
+$string['musudo:view'] = 'Zobrazit privilegované uživatele';
 $string['pluginname'] = 'Privilegované relace (neboli sudo)';
 $string['privacy:metadata:tool_musudo_sudoer:mfarequired'] = 'Vyžadováno MFA';
 $string['privacy:metadata:tool_musudo_sudoer:note'] = 'Poznámka';

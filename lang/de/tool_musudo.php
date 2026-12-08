@@ -39,6 +39,7 @@ $string['event_sudoer_updated'] = 'Privilegierte/r Nutzer/in aktualisiert';
 $string['maxduration'] = 'Maximale Dauer der privilegierten Sitzung';
 $string['maxduration_desc'] = 'Privilegierte Sitzungen werden nach dieser Zeit automatisch beendet, Änderungen gelten auch für aktive Sitzungen. Null bedeutet keine Begrenzung.';
 $string['mfarequired'] = 'MFA erforderlich';
+$string['musudo:view'] = 'Privilegierte Nutzer/innen anzeigen';
 $string['pluginname'] = 'Privilegierte Sitzungen (sudo)';
 $string['privacy:metadata:tool_musudo_sudoer:mfarequired'] = 'MFA erforderlich';
 $string['privacy:metadata:tool_musudo_sudoer:note'] = 'Hinweis';
