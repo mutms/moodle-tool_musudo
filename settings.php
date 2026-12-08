@@ -17,7 +17,7 @@
 // phpcs:disable moodle.Files.BoilerplateComment.CommentEndedTooSoon
 
 /**
- * Roel sudo settings.
+ * Privileged sessions settings.
  *
  * @package    tool_musudo
  * @copyright  2025 Petr Skoda

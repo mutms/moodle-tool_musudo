@@ -287,7 +287,7 @@ final class sudoer {
     /**
      * Start sudo session.
      *
-     * @return bool
+     * @return bool false if user cannot sudo or there are no valid privileges
      */
     public static function start_sudo(): bool {
         global $DB, $USER, $SESSION;
@@ -379,8 +379,9 @@ final class sudoer {
     /**
      * Verify sudo session on each page.
      *
-     * Expired sessions, removed privileges, newly required MFA and role switches by user in privileged course contexts end the session,
-     * changed privileges are applied and role switches lost after reloading of capabilities are restored.
+     * Expired sessions, removed privileges, newly required MFA and role switches by user in privileged
+     * course contexts end the session, changed privileges are applied and role switches lost after
+     * reloading of capabilities are restored.
      *
      * @param \core\hook\after_config $hook
      * @return void

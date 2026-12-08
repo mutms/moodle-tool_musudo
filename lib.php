@@ -28,7 +28,7 @@ use tool_musudo\local\util;
 use tool_musudo\local\sudoer;
 
 /**
- * Allow users to obtain privileged access if allowed.
+ * Button for ending of active privileged session in navigation bar.
  *
  * @param renderer_base $renderer
  * @return string

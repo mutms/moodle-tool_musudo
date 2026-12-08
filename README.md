@@ -14,6 +14,9 @@ protected with existing MFA factors for additional security.
 * Low-privilege daily accounts with on-demand privilege escalation
 * Configurable roles and contexts per privileged user
 * Optional MFA verification before starting a privileged session
+* Maximum duration of privileged sessions, 1 hour by default
+* Changes of privileges apply to active sessions immediately
+* Read-only list of privileged users for auditors with the tool/musudo:view capability
 * Useful for working around bugs that appear when a user holds both teacher and student roles in the same course
 
 ## Configuration
@@ -36,6 +39,8 @@ protected with existing MFA factors for additional security.
 ## Known limitations
 
 * This plugin uses the Switch role feature internally — course-level privileges appear as "Switched roles" in the Moodle UI
+* Everything done during a privileged session is permanent, including roles assigned to your own account
+* MFA verification requires the MFA plugin to be enabled, email is the weakest factor
 
 ## Requirements
 
