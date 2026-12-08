@@ -476,8 +476,10 @@ final class sudoer_test extends \advanced_testcase {
 
         $this->setUser($user1);
         $this->assertTrue(sudoer::start_sudo());
-        $this->assertSame([$syscontext->path => (int)$managerrole->id, $catcontext->path => (int)$creatorrole->id],
-            $USER->access['rsw']);
+        $this->assertSame(
+            [$syscontext->path => (int)$managerrole->id, $catcontext->path => (int)$creatorrole->id],
+            $USER->access['rsw']
+        );
 
         // Privileges with deleted roles are ignored in active sessions.
         delete_role($managerrole->id);
