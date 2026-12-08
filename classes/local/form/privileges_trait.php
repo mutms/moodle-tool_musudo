@@ -181,10 +181,12 @@ trait privileges_trait {
      * Current data of privilege rows.
      *
      * @param array $privileges list of objects with contextid and roleid properties
-     * @return array
+     * @return array privileges with deleted roles are skipped
      */
     public static function get_privileges_current_data(array $privileges): array {
         $tenants = \tool_mulib\local\mulib::is_mutenancy_active();
+        $roles = get_all_roles();
+        $privileges = array_filter($privileges, fn(\stdClass $privilege): bool => isset($roles[$privilege->roleid]));
         $result = [];
         foreach (array_values($privileges) as $n => $privilege) {
             $result["roleid_$n"] = $privilege->roleid;

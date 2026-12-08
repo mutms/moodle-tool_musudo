@@ -104,3 +104,56 @@ Feature: Test tool_musudo sudoers management
     And "Add privileged user" "button" should not exist
     And "Update privileged user" "link" should not exist
     And "Remove privileged user" "link" should not exist
+
+  @javascript
+  Scenario: Privileges with deleted roles are ignored
+    Given the following "roles" exist:
+      | shortname | name   | archetype |
+      | helper    | Helper | manager   |
+    And I log in as "admin"
+    And I navigate to "Users > Permissions > Privileged users" in site administration
+    And I press "Add privileged user"
+    And I set the following muform fields in the "dialog[open]" "css_element":
+      | User     | manager1 |
+      | roleid_0 | Manager  |
+    And I click on "Add privilege" "button" in the "dialog[open]" "css_element"
+    And I set the following muform fields in the "dialog[open]" "css_element":
+      | roleid_1            | Helper     |
+      | level_1             | category   |
+      | categorycontextid_1 | Category 1 |
+    And I click on "Add privileged user" "button" in the "dialog[open]" "css_element"
+    And the following should exist in the mureport:
+      | Full name     | Privileges                     |
+      | First Manager | Manager in System              |
+      | First Manager | Helper in Category: Category 1 |
+
+    When I navigate to "Users > Permissions > Define roles" in site administration
+    And I click on "Delete" "link" in the "Helper" "table_row"
+    And I press "Yes"
+    And I navigate to "Users > Permissions > Privileged users" in site administration
+    Then the following should exist in the mureport:
+      | Full name     | Privileges        |
+      | First Manager | Manager in System |
+      | First Manager | Error             |
+    And I log out
+
+    When I log in as "manager1"
+    And I follow "Start privileged session" in the user menu
+    And I should see "Manager in System"
+    And I press "Continue"
+    Then I should see "Privileged session has started."
+    And I should see "Site administration"
+    And I log out
+
+    When I log in as "admin"
+    And I navigate to "Users > Permissions > Privileged users" in site administration
+    And I click on "Update privileged user" action in the "First Manager" mureport row
+    And the following muform fields in the "dialog[open]" "css_element" match:
+      | roleid_0 | Manager |
+      | level_0  | system  |
+    And "Delete privilege 2" "button" should not exist in the "dialog[open]" "css_element"
+    And I click on "Update privileged user" "button" in the "dialog[open]" "css_element"
+    Then the following should exist in the mureport:
+      | Full name     | Privileges        |
+      | First Manager | Manager in System |
+    And I should not see "Error"

@@ -48,7 +48,7 @@ final class sudoer_update extends form {
             $this->add(new checkbox('mfarequired', get_string('mfarequired', 'tool_musudo')));
         }
 
-        // Dealing with deleted roles would be a hassle here...
+        // Privileges with deleted roles are not in current data, saving removes them.
         $this->add_privileges();
 
         $this->add(new buttons('buttons'));

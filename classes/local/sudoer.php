@@ -57,7 +57,7 @@ final class sudoer {
                 throw new \core\exception\invalid_parameter_exception('roleid is required');
             }
             $context = \context::instance_by_id($contextid);
-            $role = $DB->get_record('role', ['id' => $data->roleid[$i]]);
+            $role = $DB->get_record('role', ['id' => $data->roleid[$i]], '*', MUST_EXIST);
             $privileges[] = ['contextid' => (int)$context->id, 'roleid' => (int)$role->id];
         }
         $record->privilegesjson = json_encode($privileges);
@@ -102,7 +102,7 @@ final class sudoer {
                 throw new \core\exception\invalid_parameter_exception('roleid is required');
             }
             $context = \context::instance_by_id($contextid);
-            $role = $DB->get_record('role', ['id' => $data->roleid[$i]]);
+            $role = $DB->get_record('role', ['id' => $data->roleid[$i]], '*', MUST_EXIST);
             $privileges[] = ['contextid' => (int)$context->id, 'roleid' => (int)$role->id];
         }
         $record->privilegesjson = json_encode($privileges);
@@ -264,11 +264,17 @@ final class sudoer {
      * Returns role switches of privileges.
      *
      * @param string $privilegesjson
-     * @return array context path => role id, missing contexts are skipped
+     * @return array context path => role id, privileges with deleted contexts or roles are skipped
      */
     private static function get_role_switches(string $privilegesjson): array {
+        global $DB;
+
+        $roles = $DB->get_records_menu('role', null, '', 'id, shortname');
         $result = [];
         foreach ((array)json_decode($privilegesjson) as $privilege) {
+            if (!isset($roles[$privilege->roleid])) {
+                continue;
+            }
             $context = \context::instance_by_id($privilege->contextid, IGNORE_MISSING);
             if (!$context) {
                 continue;
@@ -411,15 +417,18 @@ final class sudoer {
         } else if ($sudoer->mfarequired && !$state->sudoer->mfarequired && mfa::is_mfa_enabled()) {
             $reason = 'mfa';
         }
-        if ($reason === null && $sudoer->privilegesjson !== $state->sudoer->privilegesjson) {
+        if ($reason === null) {
+            // Privileges may be changed, or their roles and contexts deleted.
             $switches = self::get_role_switches($sudoer->privilegesjson);
             if (!$switches) {
                 $reason = 'removed';
-            } else {
+            } else if ($switches !== $state->switches) {
                 foreach ($state->switches as $path => $roleid) {
                     unset($USER->access['rsw'][$path]);
                 }
                 $state->switches = $switches;
+            }
+            if ($sudoer->privilegesjson !== $state->sudoer->privilegesjson) {
                 $state->sudoer = $sudoer;
             }
         }

@@ -80,6 +80,15 @@ final class sudoer_test extends \advanced_testcase {
         ]);
         $this->assertSame($privileges, $sudoer2->privilegesjson);
         $this->assertTimeCurrent($sudoer2->timecreated);
+
+        $user3 = $this->getDataGenerator()->create_user();
+        try {
+            sudoer::create((object)['userid' => $user3->id, 'contextid' => [$syscontext->id], 'roleid' => [-1]]);
+            $this->fail('Exception expected');
+        } catch (\moodle_exception $ex) {
+            $this->assertInstanceOf(\dml_missing_record_exception::class, $ex);
+        }
+        $this->assertFalse($DB->record_exists('tool_musudo_sudoer', ['userid' => $user3->id]));
     }
 
     public function test_update(): void {
@@ -447,6 +456,54 @@ final class sudoer_test extends \advanced_testcase {
         $this->assertFalse(has_capability('moodle/site:configview', $syscontext));
         $notifications = \core\notification::fetch();
         $this->assertSame(get_string('sudo_ended_mfa', 'tool_musudo'), $notifications[0]->get_message());
+    }
+
+    public function test_deleted_roles(): void {
+        global $DB, $USER;
+
+        $hook = new \core\hook\after_config();
+        $syscontext = \context_system::instance();
+        $category = $this->getDataGenerator()->create_category();
+        $catcontext = \context_coursecat::instance($category->id);
+        $managerrole = $DB->get_record('role', ['shortname' => 'manager'], '*', MUST_EXIST);
+        $creatorrole = $DB->get_record('role', ['shortname' => 'coursecreator'], '*', MUST_EXIST);
+        $user1 = $this->getDataGenerator()->create_user();
+        $sudoer1 = sudoer::create((object)[
+            'userid' => $user1->id,
+            'contextid' => [$syscontext->id, $catcontext->id],
+            'roleid' => [$managerrole->id, $creatorrole->id],
+        ]);
+
+        $this->setUser($user1);
+        $this->assertTrue(sudoer::start_sudo());
+        $this->assertSame([$syscontext->path => (int)$managerrole->id, $catcontext->path => (int)$creatorrole->id],
+            $USER->access['rsw']);
+
+        // Privileges with deleted roles are ignored in active sessions.
+        delete_role($managerrole->id);
+        sudoer::after_config($hook);
+        $this->assertTrue(sudoer::is_sudo_started());
+        $this->assertSame([$catcontext->path => (int)$creatorrole->id], $USER->access['rsw']);
+        $this->assertFalse(has_capability('moodle/site:configview', $syscontext));
+        $this->assertTrue(has_capability('moodle/course:create', $catcontext));
+        $sudoer1 = $DB->get_record('tool_musudo_sudoer', ['id' => $sudoer1->id], '*', MUST_EXIST);
+        $this->assertStringContainsString(get_string('error'), sudoer::get_privileges_description($sudoer1));
+
+        // And when starting new sessions.
+        @sudoer::end_sudo();
+        $this->assertTrue(sudoer::start_sudo());
+        $this->assertSame([$catcontext->path => (int)$creatorrole->id], $USER->access['rsw']);
+
+        // Session ends when roles of all privileges are deleted.
+        delete_role($creatorrole->id);
+        @sudoer::after_config($hook);
+        $this->assertFalse(sudoer::is_sudo_started());
+        $this->assertFalse(has_capability('moodle/course:create', $catcontext));
+        $notifications = \core\notification::fetch();
+        $this->assertSame(get_string('sudo_ended_removed', 'tool_musudo'), end($notifications)->get_message());
+        $this->assertTrue(sudoer::can_sudo());
+        $this->assertFalse(sudoer::start_sudo());
+        $this->assertFalse(sudoer::is_sudo_started());
     }
 
     public function test_get_sudo_expiry(): void {
