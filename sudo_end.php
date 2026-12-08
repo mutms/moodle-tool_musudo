@@ -31,16 +31,12 @@ use tool_musudo\local\sudoer;
 /** @var core_renderer $OUTPUT */
 /** @var stdClass $CFG */
 
-define('TOOL_MUSUDO_END_SCRIPT', true);
-
 require('../../../config.php');
 
 require_login();
 
 $returnurl = new moodle_url('/');
-if (!sudoer::can_sudo()) {
-    redirect($returnurl);
-}
+// Do not check if user can sudo, the privileges may have been removed already.
 if (!sudoer::is_sudo_started()) {
     redirect($returnurl);
 }

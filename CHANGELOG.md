@@ -12,6 +12,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Changed
 
+- internal redesign of privileged sessions to improve reliability: removing privileges ends active sessions
+  immediately with a warning, changed privileges are applied to active sessions and sessions are no longer
+  lost when Moodle reloads capabilities after permission changes
 - new privileged user is selected in a users picker panel with identity columns and paging instead of an autocomplete
 - migration to new forms library
 - privilege contexts are selected by level (system, tenant, category, course) with searchable pickers

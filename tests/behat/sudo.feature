@@ -108,3 +108,45 @@ Feature: Test tool_musudo privileged session
 
     When I log in as "manager1"
     Then I should see "Unable to authenticate"
+
+  @javascript
+  Scenario: Privileged session follows changes of privileges on server
+    Given the following "categories" exist:
+      | name  | category | idnumber |
+      | Cat 1 | 0        | CAT1     |
+    And the following "courses" exist:
+      | fullname | shortname | category |
+      | Course 1 | C1        | CAT1     |
+    And I log in as "admin"
+    And I navigate to "Users > Permissions > Privileged users" in site administration
+    And I press "Add privileged user"
+    And I set the following muform fields in the "dialog[open]" "css_element":
+      | User     | manager1 |
+      | roleid_0 | Manager  |
+    And I click on "Add privileged user" "button" in the "dialog[open]" "css_element"
+    And I log out
+    And I log in as "manager1"
+    And I follow "Start privileged session" in the user menu
+    And I press "Continue"
+    And I should see "Site administration"
+
+    # Moodle reloads capabilities after role changes, the privileges must stay.
+    When the following "course enrolments" exist:
+      | user     | course | role    |
+      | manager1 | C1     | student |
+    And I reload the page
+    Then I should see "Site administration"
+
+    When the privileges of "manager1" are changed to "manager" role in "CAT1" category
+    And I reload the page
+    Then I should not see "Site administration"
+    And "End privileged session" "link" should exist
+    And I am on course index
+    And I follow "Cat 1"
+    And "Upload courses" "link" should exist in the ".secondary-navigation" "css_element"
+
+    When the privileged user "manager1" is removed
+    And I reload the page
+    Then I should see "Privileged session has ended because your privileges were removed."
+    And "End privileged session" "link" should not exist
+    And "Upload courses" "link" should not exist

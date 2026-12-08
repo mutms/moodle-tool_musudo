@@ -50,4 +50,43 @@ class behat_tool_musudo extends behat_base {
             // Ignore problems with fancy MFA javascript...
         }
     }
+
+    /**
+     * Remove privileged user on server, for example while the privileged session is active.
+     *
+     * @Given the privileged user :username is removed
+     *
+     * @param string $username
+     */
+    public function the_privileged_user_is_removed(string $username): void {
+        global $DB;
+
+        $user = $DB->get_record('user', ['username' => $username], '*', MUST_EXIST);
+        $sudoer = $DB->get_record('tool_musudo_sudoer', ['userid' => $user->id], '*', MUST_EXIST);
+        \tool_musudo\local\sudoer::delete((int)$sudoer->id);
+    }
+
+    /**
+     * Change privileges of privileged user on server, for example while the privileged session is active.
+     *
+     * @Given the privileges of :username are changed to :roleshortname role in :category category
+     *
+     * @param string $username
+     * @param string $roleshortname
+     * @param string $category category idnumber
+     */
+    public function the_privileges_are_changed(string $username, string $roleshortname, string $category): void {
+        global $DB;
+
+        $user = $DB->get_record('user', ['username' => $username], '*', MUST_EXIST);
+        $sudoer = $DB->get_record('tool_musudo_sudoer', ['userid' => $user->id], '*', MUST_EXIST);
+        $role = $DB->get_record('role', ['shortname' => $roleshortname], '*', MUST_EXIST);
+        $category = $DB->get_record('course_categories', ['idnumber' => $category], '*', MUST_EXIST);
+        $context = \context_coursecat::instance($category->id);
+        \tool_musudo\local\sudoer::update((object)[
+            'id' => $sudoer->id,
+            'contextid' => [$context->id],
+            'roleid' => [$role->id],
+        ]);
+    }
 }

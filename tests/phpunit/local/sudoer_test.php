@@ -253,7 +253,7 @@ final class sudoer_test extends \advanced_testcase {
     }
 
     public function test_is_sudo_started(): void {
-        global $DB, $USER;
+        global $DB, $SESSION;
 
         $syscontext = \context_system::instance();
         $managerrole = $DB->get_record('role', ['shortname' => 'manager'], '*', MUST_EXIST);
@@ -271,7 +271,7 @@ final class sudoer_test extends \advanced_testcase {
         $this->setUser($user1);
         $this->assertFalse(sudoer::is_sudo_started());
 
-        $USER->access['sudosince'] = time();
+        $SESSION->tool_musudo = (object)['since' => time()];
         $this->assertTrue(sudoer::is_sudo_started());
     }
 
@@ -366,41 +366,130 @@ final class sudoer_test extends \advanced_testcase {
     }
 
     public function test_after_config(): void {
-        global $DB, $USER;
+        global $DB, $USER, $SESSION;
 
         $hook = new \core\hook\after_config();
         sudoer::after_config($hook);
 
         $syscontext = \context_system::instance();
+        $category = $this->getDataGenerator()->create_category();
+        $catcontext = \context_coursecat::instance($category->id);
         $managerrole = $DB->get_record('role', ['shortname' => 'manager'], '*', MUST_EXIST);
 
         $user1 = $this->getDataGenerator()->create_user();
-        $user2 = $this->getDataGenerator()->create_user();
-        $admin = get_admin();
-
         $sudoer1 = sudoer::create((object)[
             'userid' => $user1->id,
             'contextid' => [$syscontext->id],
             'roleid' => [$managerrole->id],
         ]);
 
-        sudoer::after_config($hook);
-
         $this->setUser($user1);
         $this->assertTrue(sudoer::start_sudo());
+        sudoer::after_config($hook);
         $this->assertTrue(sudoer::is_sudo_started());
         $this->assertTrue(has_capability('moodle/site:configview', $syscontext));
 
+        // Role switches lost when capabilities are reloaded are restored.
+        reload_all_capabilities();
+        $this->assertFalse(has_capability('moodle/site:configview', $syscontext));
         sudoer::after_config($hook);
+        $this->assertTrue(sudoer::is_sudo_started());
+        $this->assertTrue(has_capability('moodle/site:configview', $syscontext));
 
-        // This is it - test for undoing role switch at course level!
-        $USER->access['rsw'] = [];
+        // Changed privileges are applied.
+        sudoer::update((object)['id' => $sudoer1->id, 'contextid' => [$catcontext->id], 'roleid' => [$managerrole->id]]);
+        sudoer::after_config($hook);
+        $this->assertTrue(sudoer::is_sudo_started());
+        $this->assertFalse(has_capability('moodle/site:configview', $syscontext));
+        $this->assertTrue(has_capability('moodle/category:manage', $catcontext));
+        $this->assertSame([$catcontext->path => (int)$managerrole->id], $USER->access['rsw']);
+
+        // Removed privileges end the session.
+        $sink = $this->redirectEvents();
+        sudoer::delete((int)$sudoer1->id);
+        @sudoer::after_config($hook);
+        $this->assertFalse(sudoer::is_sudo_started());
+        $this->assertFalse(has_capability('moodle/category:manage', $catcontext));
+        $events = array_values(array_filter($sink->get_events(), fn($e) => $e instanceof \tool_musudo\event\sudo_ended));
+        $this->assertCount(1, $events);
+        $this->assertSame((int)$sudoer1->id, (int)$events[0]->objectid);
+        $sink->close();
+        $notifications = \core\notification::fetch();
+        $this->assertCount(1, $notifications);
+        $this->assertSame(get_string('sudo_ended_removed', 'tool_musudo'), $notifications[0]->get_message());
+    }
+
+    public function test_after_config_mfa(): void {
+        global $DB;
+
+        $hook = new \core\hook\after_config();
+        $syscontext = \context_system::instance();
+        $managerrole = $DB->get_record('role', ['shortname' => 'manager'], '*', MUST_EXIST);
+        $user1 = $this->getDataGenerator()->create_user();
+        $sudoer1 = sudoer::create((object)[
+            'userid' => $user1->id,
+            'contextid' => [$syscontext->id],
+            'roleid' => [$managerrole->id],
+        ]);
+
+        $this->setUser($user1);
+        $this->assertTrue(sudoer::start_sudo());
+
+        // MFA requirement matters only when MFA is enabled.
+        $DB->set_field('tool_musudo_sudoer', 'mfarequired', 1, ['id' => $sudoer1->id]);
+        set_config('enabled', 0, 'tool_mfa');
+        sudoer::after_config($hook);
+        $this->assertTrue(sudoer::is_sudo_started());
+
+        set_config('enabled', 1, 'tool_mfa');
+        @sudoer::after_config($hook);
+        $this->assertFalse(sudoer::is_sudo_started());
+        $this->assertFalse(has_capability('moodle/site:configview', $syscontext));
+        $notifications = \core\notification::fetch();
+        $this->assertSame(get_string('sudo_ended_mfa', 'tool_musudo'), $notifications[0]->get_message());
+    }
+
+    public function test_after_config_switchrole(): void {
+        global $DB, $SCRIPT;
+
+        $hook = new \core\hook\after_config();
+        $course = $this->getDataGenerator()->create_course();
+        $coursecontext = \context_course::instance($course->id);
+        $othercourse = $this->getDataGenerator()->create_course();
+        $managerrole = $DB->get_record('role', ['shortname' => 'manager'], '*', MUST_EXIST);
+        $user1 = $this->getDataGenerator()->create_user();
+        sudoer::create((object)[
+            'userid' => $user1->id,
+            'contextid' => [$coursecontext->id],
+            'roleid' => [$managerrole->id],
+        ]);
+
+        $this->setUser($user1);
+        $this->assertTrue(sudoer::start_sudo());
+
+        // Role switches in other courses and requests without sesskey are ignored.
+        $SCRIPT = '/course/switchrole.php';
+        $_POST['id'] = $othercourse->id;
+        $_POST['sesskey'] = sesskey();
+        sudoer::after_config($hook);
+        $this->assertTrue(sudoer::is_sudo_started());
+        $_POST['id'] = $course->id;
+        $_POST['sesskey'] = 'xyz';
+        sudoer::after_config($hook);
+        $this->assertTrue(sudoer::is_sudo_started());
+
+        $_POST['sesskey'] = sesskey();
         try {
-            sudoer::after_config($hook);
-            $this->fail('redirect expected');
+            @sudoer::after_config($hook);
+            $this->fail('Redirect expected');
         } catch (\core\exception\moodle_exception $ex) {
             $this->assertSame('Unsupported redirect detected, script execution terminated', $ex->getMessage());
         }
+        $this->assertFalse(sudoer::is_sudo_started());
+        $this->assertFalse(has_capability('moodle/course:update', $coursecontext));
+        $notifications = \core\notification::fetch();
+        $this->assertSame(get_string('sudo_ended_switched', 'tool_musudo'), $notifications[0]->get_message());
+        unset($_POST['id'], $_POST['sesskey']);
     }
 
     public function test_extend_user_menu(): void {
