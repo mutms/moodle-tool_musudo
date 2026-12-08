@@ -37,6 +37,7 @@ admin_externalpage_setup('tool_musudo_sudoers', '', null, '', ['pagelayout' => '
 $report = \tool_musudo\mureport\system_report\sudoers::make_instance();
 $report->require_access();
 $report->init_page();
+$PAGE->set_heading(get_string('sudoers', 'tool_musudo'));
 
 $buttons = [];
 

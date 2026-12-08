@@ -2,8 +2,8 @@
 
 [![MDL Shield](https://img.shields.io/endpoint?url=https%3A%2F%2Fmdlshield.com%2Fapi%2Fbadge%2Ftool_musudo)](https://mdlshield.com/plugins/tool_musudo) ![Moodle Plugin CI](https://github.com/mutms/moodle-tool_musudo/actions/workflows/moodle-ci.yml/badge.svg) [![camp](https://camp-registry.org/badge/tool_musudo.svg)](https://camp-registry.org/plugin/tool_musudo.html)
 
-Privileged session management for standard Moodle™ LMS installations — fully open source under GPL
-3.0, with no restrictions on commercial use. Part of the [MuTMS suite](https://github.com/mutms).
+Low-privilege daily accounts with on-demand privileged sessions, similar to sudo on Linux.
+Part of the [MuTMS suite](https://github.com/mutms) of open source plugins for Moodle™ LMS.
 
 Allows administrators and privileged users to log in with a low-privilege account and switch to a
 privileged session only when needed — similar to sudo on Linux. Privileged sessions can be

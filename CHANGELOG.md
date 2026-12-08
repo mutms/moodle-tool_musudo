@@ -4,12 +4,11 @@ Plugin versioning is derived from Moodle releases, it does not comply with the s
 
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
-## [Unreleased]
+## [v5.3.2.01](https://github.com/mutms/moodle-tool_musudo/) - 2026-12-XX
 
 ### Added
 
 - maximum duration of privileged sessions, 1 hour by default
-- Czech translation and AI-produced previews of German, French, Italian, Portuguese and Spanish translations
 
 ### Changed
 

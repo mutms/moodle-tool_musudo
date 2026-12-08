@@ -7,12 +7,34 @@
 #   description: |
 #     What the plugin does, and who it is for.
 name: Privileged sessions (aka sudo)
-summary: Privileged session management for standard Moodle™ LMS installations — fully open source under GPL 3.0, with no restrictions on commercial use. Part of the MuTMS suite.
+summary: Low-privilege daily accounts with on-demand privileged sessions, similar to sudo on Linux. Part of the MuTMS suite.
+description: |
+  Lets administrators and managers work with a low-privilege account in Moodle™ LMS and start
+  a privileged session only when needed, similar to sudo on Linux.
+
+  - Privileges defined as roles in system, tenant, category or course contexts
+  - Optional MFA verification before starting a privileged session
+  - Maximum duration of privileged sessions
+  - Changes of privileges apply to active sessions immediately
+  - Management reserved for site administrators, read-only list for auditors
+
+  Part of the [MuTMS suite](https://github.com/mutms) of open source plugins for Moodle™ LMS,
+  commercial support is available.
+screenshots:
+  - path: .camp/screenshots/users.png
+    caption: Privileged users with their roles and contexts
+  - path: .camp/screenshots/add.png
+    caption: Adding a category manager as privileged user
+  - path: .camp/screenshots/start.png
+    caption: Starting a privileged session from the user menu
+  - path: .camp/screenshots/active.png
+    caption: Active privileged session with the end button in the navigation bar
 # Disclosure labels — all that apply:
 #   fully-free | freemium | paid-service | external-account
 #   donation-supported | commercial-support-available
 labels:
   - fully-free
+  - commercial-support-available
 links:
   docs: https://github.com/mutms/moodle-tool_musudo#readme
   issues: https://github.com/mutms/moodle-tool_musudo/issues
