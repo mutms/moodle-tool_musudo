@@ -176,3 +176,51 @@ Feature: Test tool_musudo privileged session
     Then I should see "MFA is required but the MFA plugin is disabled, contact the administrator."
     And I should not see "Privileged session has started."
     And I should not see "Site administration"
+    And I log out
+
+    When I log in as "admin"
+    And I navigate to "Users > Permissions > Privileged users" in site administration
+    And I click on "Update privileged user" action in the "First Manager" mureport row
+    And I set the following muform fields in the "dialog[open]" "css_element":
+      | MFA required | 0 |
+    And I click on "Update privileged user" "button" in the "dialog[open]" "css_element"
+    Then I should not see "Some privileged users require MFA"
+    And I click on "Update privileged user" action in the "First Manager" mureport row
+    And I should not see "MFA required" in the "dialog[open]" "css_element"
+    And I click on "Cancel" "button" in the "dialog[open]" "css_element"
+    And I log out
+
+    When I log in as "manager1"
+    And I follow "Start privileged session" in the user menu
+    And I press "Continue"
+    Then I should see "Privileged session has started."
+    And I should see "Site administration"
+
+  @javascript
+  Scenario: Privileged session ends automatically after maximum duration
+    Given I log in as "admin"
+    And I navigate to "Users > Permissions > Privileged session settings" in site administration
+    And I should see "Maximum duration of privileged session"
+    And the field "s_tool_musudo_maxduration[v]" matches value "1"
+    And I navigate to "Users > Permissions > Privileged users" in site administration
+    And I press "Add privileged user"
+    And I set the following muform fields in the "dialog[open]" "css_element":
+      | User     | manager1 |
+      | roleid_0 | Manager  |
+    And I click on "Add privileged user" "button" in the "dialog[open]" "css_element"
+    And I log out
+
+    When I log in as "manager1"
+    And I follow "Start privileged session" in the user menu
+    And I should see "Privileged session ends automatically after 1 hour."
+    And I press "Continue"
+    Then I should see "Privileged session has started. It ends automatically at"
+    And "End privileged session (ends at" "link" should exist
+    And I should see "Site administration"
+
+    When the following config values are set as admin:
+      | maxduration | 1 | tool_musudo |
+    And I wait "2" seconds
+    And I reload the page
+    Then I should see "Privileged session has ended because it reached the maximum duration"
+    And I should not see "Site administration"

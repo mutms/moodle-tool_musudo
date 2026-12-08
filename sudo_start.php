@@ -61,6 +61,10 @@ if ($form->is_cancelled()) {
 } else if ($data = $form->get_data()) {
     if (sudoer::start_sudo()) {
         $message = get_string('sudo_started', 'tool_musudo');
+        $expiry = sudoer::get_sudo_expiry();
+        if ($expiry !== null) {
+            $message .= ' ' . get_string('sudo_expiry', 'tool_musudo', userdate($expiry, get_string('strftimetime', 'langconfig')));
+        }
         redirect($returnurl, $message, \core\output\notification::NOTIFY_SUCCESS);
     } else {
         $message = get_string('error_sudo_start', 'tool_musudo');
@@ -70,6 +74,10 @@ if ($form->is_cancelled()) {
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading($title);
+$maxduration = sudoer::get_max_duration();
+if ($maxduration > 0) {
+    echo $OUTPUT->notification(get_string('sudo_maxduration', 'tool_musudo', format_time($maxduration)), 'info', false);
+}
 echo '<div class="mfa-verify-form">';
 echo $form->render();
 echo '</div>';

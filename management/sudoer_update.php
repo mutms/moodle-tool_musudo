@@ -69,7 +69,9 @@ if ($form->is_cancelled()) {
 if ($data = $form->get_data()) {
     $data->id = $sudoer->id;
     sudoer::update(sudoer_update::get_privileges_data($data));
-    $handler->submitted($returnurl, ['changed' => 'rows']);
+    // Reload the page to update the warning about disabled MFA plugin.
+    $mfachanged = property_exists($data, 'mfarequired') && (bool)$data->mfarequired !== (bool)$sudoer->mfarequired;
+    $handler->submitted($returnurl, ['changed' => $mfachanged ? 'reload' : 'rows']);
 }
 
 $handler->render($form);

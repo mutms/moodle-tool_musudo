@@ -8,6 +8,8 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Added
 
+- maximum duration of privileged sessions, 1 hour by default, sessions end automatically with a warning
+  and the end time is shown when the session starts and in the navigation bar button
 - Czech translation and AI-produced previews of German, French, Italian, Portuguese and Spanish translations
 
 ### Changed

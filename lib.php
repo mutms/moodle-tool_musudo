@@ -42,7 +42,12 @@ function tool_musudo_render_navbar_output(renderer_base $renderer): string {
     if (sudoer::is_sudo_started()) {
         $c = [
             'url' => new moodle_url('/admin/tool/musudo/sudo_end.php', ['sesskey' => sesskey()]),
+            'label' => get_string('sudo_end', 'tool_musudo'),
         ];
+        $expiry = sudoer::get_sudo_expiry();
+        if ($expiry !== null) {
+            $c['label'] = get_string('sudo_end_expiry', 'tool_musudo', userdate($expiry, get_string('strftimetime', 'langconfig')));
+        }
         return $OUTPUT->render_from_template('tool_musudo/active', $c);
     }
 

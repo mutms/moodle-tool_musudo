@@ -227,6 +227,40 @@ final class sudoer {
     }
 
     /**
+     * Returns maximum duration of sudo sessions.
+     *
+     * @return int seconds, 0 means unlimited
+     */
+    public static function get_max_duration(): int {
+        $maxduration = get_config('tool_musudo', 'maxduration');
+        if ($maxduration === false) {
+            // Not installed yet, use the default.
+            return HOURSECS;
+        }
+        return max(0, (int)$maxduration);
+    }
+
+    /**
+     * Returns time when the current sudo session ends automatically.
+     *
+     * The current maximum duration setting is used, changes apply to active sessions too.
+     *
+     * @return int|null timestamp, null if not started or duration not limited
+     */
+    public static function get_sudo_expiry(): ?int {
+        global $SESSION;
+
+        if (!self::is_sudo_started()) {
+            return null;
+        }
+        $maxduration = self::get_max_duration();
+        if ($maxduration <= 0) {
+            return null;
+        }
+        return (int)$SESSION->tool_musudo->since + $maxduration;
+    }
+
+    /**
      * Returns role switches of privileges.
      *
      * @param string $privilegesjson
@@ -339,7 +373,7 @@ final class sudoer {
     /**
      * Verify sudo session on each page.
      *
-     * Removed privileges, newly required MFA and role switches by user in privileged course contexts end the session,
+     * Expired sessions, removed privileges, newly required MFA and role switches by user in privileged course contexts end the session,
      * changed privileges are applied and role switches lost after reloading of capabilities are restored.
      *
      * @param \core\hook\after_config $hook
@@ -369,7 +403,10 @@ final class sudoer {
 
         $sudoer = $DB->get_record('tool_musudo_sudoer', ['userid' => $USER->id]);
         $reason = null;
-        if (!$sudoer) {
+        $expiry = self::get_sudo_expiry();
+        if ($expiry !== null && $expiry <= time()) {
+            $reason = 'expired';
+        } else if (!$sudoer) {
             $reason = 'removed';
         } else if ($sudoer->mfarequired && !$state->sudoer->mfarequired && mfa::is_mfa_enabled()) {
             $reason = 'mfa';

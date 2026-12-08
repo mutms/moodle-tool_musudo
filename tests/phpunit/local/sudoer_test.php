@@ -449,6 +449,70 @@ final class sudoer_test extends \advanced_testcase {
         $this->assertSame(get_string('sudo_ended_mfa', 'tool_musudo'), $notifications[0]->get_message());
     }
 
+    public function test_get_sudo_expiry(): void {
+        global $DB, $SESSION;
+
+        $syscontext = \context_system::instance();
+        $managerrole = $DB->get_record('role', ['shortname' => 'manager'], '*', MUST_EXIST);
+        $user1 = $this->getDataGenerator()->create_user();
+        sudoer::create((object)[
+            'userid' => $user1->id,
+            'contextid' => [$syscontext->id],
+            'roleid' => [$managerrole->id],
+        ]);
+
+        $this->setUser($user1);
+        $this->assertSame(HOURSECS, sudoer::get_max_duration());
+        $this->assertNull(sudoer::get_sudo_expiry());
+
+        $this->assertTrue(sudoer::start_sudo());
+        $this->assertSame($SESSION->tool_musudo->since + HOURSECS, sudoer::get_sudo_expiry());
+
+        set_config('maxduration', 600, 'tool_musudo');
+        $this->assertSame($SESSION->tool_musudo->since + 600, sudoer::get_sudo_expiry());
+
+        set_config('maxduration', 0, 'tool_musudo');
+        $this->assertNull(sudoer::get_sudo_expiry());
+    }
+
+    public function test_after_config_expired(): void {
+        global $DB, $SESSION;
+
+        $hook = new \core\hook\after_config();
+        $syscontext = \context_system::instance();
+        $managerrole = $DB->get_record('role', ['shortname' => 'manager'], '*', MUST_EXIST);
+        $user1 = $this->getDataGenerator()->create_user();
+        sudoer::create((object)[
+            'userid' => $user1->id,
+            'contextid' => [$syscontext->id],
+            'roleid' => [$managerrole->id],
+        ]);
+
+        $this->setUser($user1);
+        $this->assertTrue(sudoer::start_sudo());
+
+        $SESSION->tool_musudo->since = time() - HOURSECS + 10;
+        sudoer::after_config($hook);
+        $this->assertTrue(sudoer::is_sudo_started());
+        $this->assertTrue(has_capability('moodle/site:configview', $syscontext));
+
+        // Unlimited duration.
+        set_config('maxduration', 0, 'tool_musudo');
+        $SESSION->tool_musudo->since = time() - 10 * DAYSECS;
+        sudoer::after_config($hook);
+        $this->assertTrue(sudoer::is_sudo_started());
+
+        // Lowered maximum duration applies to active sessions.
+        set_config('maxduration', 600, 'tool_musudo');
+        $SESSION->tool_musudo->since = time() - 600;
+        @sudoer::after_config($hook);
+        $this->assertFalse(sudoer::is_sudo_started());
+        $this->assertFalse(has_capability('moodle/site:configview', $syscontext));
+        $notifications = \core\notification::fetch();
+        $this->assertCount(1, $notifications);
+        $this->assertSame(get_string('sudo_ended_expired', 'tool_musudo'), $notifications[0]->get_message());
+    }
+
     public function test_after_config_switchrole(): void {
         global $DB, $SCRIPT;
 
