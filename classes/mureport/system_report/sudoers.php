@@ -102,7 +102,7 @@ final class sudoers extends system_report {
     #[\Override]
     protected function define_columns(string $selector): array {
         if ($selector === 'auser:identityfields') {
-            if ($this->is_inspectmode()) {
+            if ($this->is_definition_only()) {
                 $title = new lang_string('identityfields', 'tool_mureport');
                 return [new column('auser', 'identityfields', $title, column::TYPE_PLACEHOLDER)];
             }
